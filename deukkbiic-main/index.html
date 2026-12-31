@@ -730,74 +730,71 @@
   /* ========= MAP RUNNING HUD ========= */
   .map-run-hud {
     position: absolute;
-    top: 80px;
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: 116px;
+    left: 12px; right: 12px;
+    max-width: 460px;
+    margin: 0 auto;
     z-index: 600;
-    background: rgba(10,10,15,0.95);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(0,255,127,0.4);
+    background: #0A0A0F;
+    border: 1px solid rgba(255,255,255,0.12);
     border-radius: 20px;
-    padding: 14px 20px;
+    padding: 14px 16px 16px;
     display: none;
-    gap: 16px;
-    align-items: center;
-    box-shadow: 0 0 40px rgba(0,255,127,0.15);
-    white-space: nowrap;
-    flex-wrap: wrap;
-    justify-content: center;
-    max-width: calc(100vw - 32px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
   }
 
-  .map-run-hud.active { display: flex; }
+  .map-run-hud.active { display: block; }
 
-  .hud-stat { text-align: center; }
+  .hud-stats { display: grid; grid-template-columns: 1.25fr 1fr 1fr; align-items: end; margin: 10px 0 16px; }
+  .hud-stat { text-align: center; min-width: 0; }
+  .hud-stat + .hud-stat { border-left: 1px solid rgba(255,255,255,0.12); }
   .hud-val {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 18px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 24px;
     font-weight: 700;
-    color: var(--green);
+    color: var(--text);
     line-height: 1;
+    white-space: nowrap;
   }
-  .hud-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
-  .hud-divider { width: 1px; height: 28px; background: var(--border); }
+  .hud-stat.main .hud-val { font-size: 40px; color: var(--green); }
+  .hud-label { font-size: 13px; color: var(--muted); margin-top: 6px; }
 
+  .hud-actions { display: flex; gap: 10px; }
+  .hud-audio-btn {
+    width: 56px; height: 54px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    font-size: 20px;
+    cursor: pointer;
+  }
   .hud-stop-btn {
-    background: var(--red);
-    color: white;
+    flex: 1;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #D81B45;
+    color: #fff;
     border: none;
-    border-radius: 10px;
-    padding: 10px 18px;
+    border-radius: 14px;
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 16px;
+    font-size: 22px;
     letter-spacing: 1px;
     cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 0 16px rgba(255,45,85,0.35);
   }
+  .hud-stop-btn::before { content: ''; width: 14px; height: 14px; border-radius: 3px; background: #fff; }
 
-  .hud-stop-btn:hover { transform: scale(1.05); }
-
-  .map-live-badge {
-    position: absolute;
-    top: 80px; left: 12px;
-    z-index: 600;
-    display: none;
-    align-items: center;
-    gap: 6px;
-    background: rgba(10,10,15,0.92);
-    border: 1px solid rgba(255,45,85,0.4);
-    border-radius: 10px;
-    padding: 7px 12px;
-    font-size: 11px;
-    color: var(--red);
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
+  .map-live-badge { display: none; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; color: #FF8FA3; }
   .map-live-badge.active { display: flex; }
-  .live-dot { width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1s infinite; }
+  .live-dot { width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1s infinite; }
+
+  #page-carte .leaflet-top.leaflet-right { top: 6px; }
+
+  @media (max-width: 340px) { .hud-val { font-size: 19px; } .hud-stat.main .hud-val { font-size: 34px; } }
 
   /* ========= PREMIUM PAGE ========= */
   .premium-content { padding: 0 24px 40px; max-width: 900px; margin: 0 auto; }
@@ -1418,6 +1415,7 @@
   .auth-error.show { display: block; }
   #page-carte { padding-top: 64px; display: none; flex-direction: column; height: 100vh; }
   #page-carte.active { display: flex; }
+  @supports (height: 100dvh) { #page-carte { height: 100dvh; min-height: 0; } }
 
   #map {
     flex: 1;
@@ -1903,11 +1901,6 @@
 <div class="page" id="page-carte" style="position:relative;">
   <div id="map"></div>
 
-  <!-- LIVE badge (top-left when running) -->
-  <div class="map-live-badge" id="mapLiveBadge">
-    <div class="live-dot"></div> EN COURSE
-  </div>
-
   <!-- GPS Button -->
   <button class="map-gps-btn" id="mapGpsBtn" onclick="centerOnMe()" style="top:80px;">
     <div class="map-gps-pulse"></div>
@@ -1916,29 +1909,27 @@
 
 
 
-  <!-- Running HUD (top-center when running) -->
+  <!-- Panneau de course (en bas, au-dessus du menu) -->
   <div class="map-run-hud" id="mapRunHud">
-    <div class="hud-stat">
-      <div class="hud-val" id="hudKm">0.00</div>
-      <div class="hud-label">km</div>
+    <div class="map-live-badge" id="mapLiveBadge"><div class="live-dot"></div> Course en cours</div>
+    <div class="hud-stats">
+      <div class="hud-stat main">
+        <div class="hud-val" id="hudKm">0.00</div>
+        <div class="hud-label">km</div>
+      </div>
+      <div class="hud-stat">
+        <div class="hud-val" id="hudTime">00:00</div>
+        <div class="hud-label">durée</div>
+      </div>
+      <div class="hud-stat">
+        <div class="hud-val" id="hudPace">--'--</div>
+        <div class="hud-label">allure /km</div>
+      </div>
     </div>
-    <div class="hud-divider"></div>
-    <div class="hud-stat">
-      <div class="hud-val" id="hudTime">00:00</div>
-      <div class="hud-label">durée</div>
+    <div class="hud-actions">
+      <button class="hud-audio-btn" onclick="toggleAudioDuringRun()" id="hudAudioBtn" aria-label="Activer ou couper le coach audio">🔊</button>
+      <button class="hud-stop-btn" onclick="stopRunFromMap()">Arrêter la course</button>
     </div>
-    <div class="hud-divider"></div>
-    <div class="hud-stat">
-      <div class="hud-val" id="hudPace">--'--</div>
-      <div class="hud-label">allure</div>
-    </div>
-    <div class="hud-divider"></div>
-    <div class="hud-stat" id="hudHRBox" style="display:none;">
-      <div class="hud-val" id="hudHR" style="color:#FF2D55;">--</div>
-      <div class="hud-label">❤️ bpm</div>
-    </div>
-    <button class="hud-stop-btn" onclick="toggleAudioDuringRun()" id="hudAudioBtn" style="background:rgba(0,255,127,0.15);color:var(--green);border:1px solid rgba(0,255,127,0.3);box-shadow:none;padding:10px 12px;font-size:18px;">🔊</button>
-    <button class="hud-stop-btn" onclick="stopRunFromMap()">⏹ STOP</button>
   </div>
 
   <!-- Legend -->
@@ -3310,6 +3301,7 @@
   let lastGpsPos = null; // Variable globale pour accès depuis visibilitychange
   let myMarker = null;
   let myPolyline = null;
+  let myGlow = null;
   let myLivePath = [];
   let livePos = [14.7300, -17.4600];
 
@@ -3373,7 +3365,7 @@
     startTime = Date.now();
     // Sauvegarder startTime pour résister à la suspension Android
     try { localStorage.setItem('deukbi_run_start', startTime); } catch(e) {}
-    myLivePath = [livePos];
+    myLivePath = []; // rempli par le GPS réel, jamais par une position par défaut
 
     // Update dashboard buttons
     const btn = document.getElementById('startBtn');
@@ -3401,17 +3393,12 @@
     // Show HUD
     document.getElementById('mapRunHud').classList.add('active');
     document.getElementById('mapLiveBadge').classList.add('active');
-    document.getElementById('mapGpsBtn').style.top = '140px';
 
-    // Create live polyline
-    myPolyline = L.polyline([livePos], {
-      color: userColor, weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round'
-    }).addTo(leafletMap);
-
-    // Glow polyline
-    L.polyline([livePos], {
-      color: userColor, weight: 12, opacity: 0.12, lineCap: 'round', lineJoin: 'round'
-    }).addTo(leafletMap);
+    // Ne garder à l'écran que le parcours de cette course
+    if (communityLayer) leafletMap.removeLayer(communityLayer);
+    [myPolyline, myGlow, myMarker].forEach(l => { if (l) leafletMap.removeLayer(l); });
+    myGlow = L.polyline([], { color: '#FFFFFF', weight: 9, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(leafletMap);
+    myPolyline = L.polyline([], { color: userColor, weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round' }).addTo(leafletMap);
 
     // Live marker — photo si disponible, sinon avatar emoji
     const avatar = currentUser ? currentUser.avatar : '🏃';
@@ -3429,7 +3416,7 @@
       zIndexOffset: 1000
     }).addTo(leafletMap);
 
-    leafletMap.setView(livePos, 15);
+    followPos(livePos, 15);
 
     speak(`Bonne course ${currentUser ? currentUser.name : ''} ! Allez, en avant !`);
 
@@ -3448,7 +3435,7 @@
       document.getElementById('calDisplay').textContent = Math.floor(km * 65);
 
       let currentPace = 0;
-      if (km > 0) {
+      if (km >= 0.05) { // avant 50 m, l'allure n'a pas de sens
         currentPace = seconds / km;
         const pm = Math.floor(currentPace/60).toString().padStart(2,'0');
         const ps = Math.floor(currentPace%60).toString().padStart(2,'0');
@@ -3460,7 +3447,7 @@
       if (audioEnabled) {
         const elapsedMins = Math.floor(seconds/60);
         const intervalMins = parseInt(document.getElementById('audioInterval')?.value || 2);
-        paceHistory.push(currentPace);
+        if (currentPace > 0) paceHistory.push(currentPace);
         if (paceHistory.length > 30) paceHistory.shift();
 
         if (elapsedMins > 0 && elapsedMins !== lastAudioMin && elapsedMins % intervalMins === 0) {
@@ -3487,10 +3474,10 @@
       (pos) => {
         const startPos = [pos.coords.latitude, pos.coords.longitude];
         livePos = startPos;
-        lastGpsPos = startPos;
-        myLivePath = [startPos];
+        if (!lastGpsPos) lastGpsPos = startPos;
+        if (!myLivePath.length) myLivePath = [startPos];
         if (myMarker) myMarker.setLatLng(startPos);
-        if (leafletMap) leafletMap.setView(startPos, 17);
+        followPos(startPos, 17);
         document.getElementById('gpsStatus').textContent = '📍 GPS actif';
       },
       () => { document.getElementById('gpsStatus').textContent = '⚠️ GPS en attente...'; },
@@ -3535,7 +3522,8 @@
         myLivePath.push(newPos);
         if (myMarker) myMarker.setLatLng(newPos);
         if (myPolyline) myPolyline.setLatLngs(myLivePath);
-        if (leafletMap) leafletMap.panTo(newPos, { animate: true, duration: 0.5 });
+        if (myGlow) myGlow.setLatLngs(myLivePath);
+        followPos(newPos, null, true);
       },
       (err) => {
         if (err.code === 1) showToast('⚠️ Autorise le GPS dans les paramètres');
@@ -3568,7 +3556,7 @@
           lastGpsPos = newPos;
           livePos = newPos;
           if (myMarker) myMarker.setLatLng(newPos);
-          if (leafletMap) leafletMap.setView(newPos, leafletMap.getZoom());
+          followPos(newPos);
         },
         () => {},
         { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
@@ -3606,7 +3594,7 @@
     // Hide HUD
     document.getElementById('mapRunHud').classList.remove('active');
     document.getElementById('mapLiveBadge').classList.remove('active');
-    document.getElementById('mapGpsBtn').style.top = '80px';
+    if (communityLayer && leafletMap) communityLayer.addTo(leafletMap);
 
     if (km > 0) {
       // Save locally
@@ -3695,9 +3683,17 @@
 
   function stopRunFromMap() { stopRun(); }
 
+  // Suit une position en la gardant visible au-dessus du panneau de course
+  function followPos(pos, zoom, animate) {
+    if (!leafletMap) return;
+    const z = zoom || leafletMap.getZoom();
+    const p = leafletMap.project(pos, z).add([0, running ? 100 : 0]);
+    leafletMap.setView(leafletMap.unproject(p, z), z, animate ? { animate: true, duration: 0.5 } : undefined);
+  }
+
   function centerOnMe() {
     if (leafletMap && myMarker) {
-      leafletMap.setView(myMarker.getLatLng(), 15, {animate:true});
+      followPos(myMarker.getLatLng(), running ? 17 : 15, true);
     } else if (leafletMap) {
       centerOnSenegal();
     }
@@ -3706,6 +3702,7 @@
   // ============ MAP ============
   let mapInitialized = false;
   let leafletMap = null;
+  let communityLayer = null;
 
   // ============ JOUEURS SUR LA CARTE (chargés depuis Supabase) ============
   let playerTracks = [];
@@ -3766,27 +3763,14 @@
     'Autre':           [0.0, 0.0],
   };
 
-  // Génère un mini-tracé autour d'un point central (simulé par km)
-  function generateTrackFromKm(center, km, color) {
-    const [lat, lng] = center;
-    const spread = Math.min(Math.sqrt(km) * 0.004, 0.08);
-    const paths = [];
-    // Créer 1 à 3 segments selon km
-    const nbPaths = km < 20 ? 1 : km < 60 ? 2 : 3;
-    for (let p = 0; p < nbPaths; p++) {
-      const path = [];
-      const startLat = lat + (Math.random()-0.5) * spread;
-      const startLng = lng + (Math.random()-0.5) * spread;
-      const pts = 3 + Math.floor(Math.random()*4);
-      for (let i = 0; i < pts; i++) {
-        path.push([
-          startLat + (Math.random()-0.5) * spread * 0.5,
-          startLng + (Math.random()-0.5) * spread * 0.5
-        ]);
-      }
-      paths.push(path);
-    }
-    return paths;
+  // Coordonnées d'un joueur : sa ville si elle est connue, sinon son pays
+  // region peut être "Sénégal — Dakar", "France — Paris", "Dakar" ou "Sénégal"
+  function coordsFor(region) {
+    const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const parts = String(region || 'Sénégal').split(' — ').map(norm);
+    const find = name => { const k = Object.keys(REGION_COORDS).find(r => norm(r) === name); return k && REGION_COORDS[k]; };
+    const city = parts[1] && (parts[0] === 'senegal') ? find(parts[1]) : null;
+    return city || find(parts[0]) || REGION_COORDS['Sénégal'];
   }
 
   async function loadMapPlayers() {
@@ -3804,10 +3788,7 @@
       playerTracks = rows
         .filter(p => p.name && p.km >= 0)
         .map((p, i) => {
-          // region peut être "France — Paris" ou "Dakar" ou "Sénégal"
-          const regionRaw = p.region || 'Sénégal';
-          const pays = regionRaw.split(' — ')[0].trim();
-          const baseCoords = REGION_COORDS[pays] || REGION_COORDS[regionRaw] || [14.4974, -14.4524];
+          const baseCoords = coordsFor(p.region);
           // Légère dispersion pour éviter que tous les joueurs d'une région se superposent
           const jitter = 0.02;
           const center = [
@@ -3825,14 +3806,12 @@
             km: parseFloat(p.km) || 0,
             isMe: isMe,
             center: center,
-            paths: generateTrackFromKm(center, parseFloat(p.km)||0, p.color||'#00FF7F'),
           };
         });
 
       // Ajouter l'utilisateur courant s'il n'est pas encore dans la liste
       if (currentUser && !playerTracks.find(p => p.isMe)) {
-        const region = currentUser.region || 'Dakar';
-        const baseCoords = REGION_COORDS[region] || REGION_COORDS['Dakar'];
+        const baseCoords = coordsFor(currentUser.region);
         const center = [baseCoords[0] + (Math.random()-0.5)*0.01, baseCoords[1] + (Math.random()-0.5)*0.01];
         playerTracks.unshift({
           name: sanitize(currentUser.name),
@@ -3842,16 +3821,13 @@
           km: currentUser.km || 0,
           isMe: true,
           center: center,
-          paths: generateTrackFromKm(center, currentUser.km||0, currentUser.color||'#00FF7F'),
         });
       }
     } catch(e) {
       console.warn('loadMapPlayers:', e);
       // Si pas de réseau : afficher juste l'utilisateur courant
       if (currentUser) {
-        const regionRaw = currentUser.region || 'Sénégal';
-        const pays = regionRaw.split(' — ')[0].trim();
-        const center = REGION_COORDS[pays] || REGION_COORDS[regionRaw] || [14.4974, -14.4524];
+        const center = coordsFor(currentUser.region);
         playerTracks = [{
           name: sanitize(currentUser.name),
           color: safeColor(currentUser.color),
@@ -3859,7 +3835,6 @@
           photo: safeImg(currentUser.photo) || null,
           rank: 1, km: currentUser.km || 0,
           isMe: true, center: center,
-          paths: generateTrackFromKm(center, currentUser.km||0, currentUser.color||'#00FF7F'),
         }];
       }
     }
@@ -3876,11 +3851,16 @@
 
     // Carte mondiale — pas de restriction géographique
     leafletMap = L.map('map', {
-      zoomControl: true,
+      zoomControl: false,
       attributionControl: true,
       minZoom: 2,
       maxZoom: 18,
     }).setView([14.4974, -14.4524], 7); // Vue initiale Sénégal, mais carte mondiale
+    L.control.zoom({ position: 'topright' }).addTo(leafletMap);
+
+    // Autres joueurs : calque à part, masqué pendant une course
+    communityLayer = L.layerGroup();
+    if (!running) communityLayer.addTo(leafletMap);
 
     // Satellite imagery (Esri World Imagery — free, no key needed)
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -3896,42 +3876,17 @@
       opacity: 0.7,
     }).addTo(leafletMap);
 
-    // Draw each player
+    // Placer chaque joueur (photo + cercle)
     playerTracks.forEach(player => {
-      const weight = player.isMe ? 5 : (player.rank <= 3 ? 4 : 3);
-      const opacity = player.isMe ? 1 : (player.rank <= 3 ? 0.85 : 0.6);
-
-      player.paths.forEach(path => {
-        // Draw glowing track
-        if (player.isMe || player.rank <= 3) {
-          L.polyline(path, {
-            color: player.color,
-            weight: weight + 6,
-            opacity: 0.15,
-            lineCap: 'round',
-            lineJoin: 'round',
-          }).addTo(leafletMap);
-        }
-
-        L.polyline(path, {
-          color: player.color,
-          weight: weight,
-          opacity: opacity,
-          lineCap: 'round',
-          lineJoin: 'round',
-        }).addTo(leafletMap);
-      });
-
-      // Add territory circle (conquered area)
-      const radius = Math.sqrt(player.km) * 800;
+      // Cercle léger : plus il est grand, plus le joueur a de km
       L.circle(player.center, {
         color: player.color,
-        fillColor: player.color,
-        fillOpacity: player.isMe ? 0.12 : 0.06,
         weight: player.isMe ? 2 : 1,
-        opacity: player.isMe ? 0.6 : 0.3,
-        radius: radius,
-      }).addTo(leafletMap);
+        opacity: player.isMe ? 0.7 : 0.35,
+        fill: false,
+        interactive: false,
+        radius: Math.sqrt(player.km) * 800,
+      }).addTo(communityLayer);
 
       // Marker / dot
       const markerSize = player.isMe ? 44 : (player.rank <= 3 ? 38 : 32);
@@ -3964,7 +3919,7 @@
         iconAnchor: [markerSize/2, markerSize/2],
       });
 
-      const marker = L.marker(player.center, { icon }).addTo(leafletMap);
+      const marker = L.marker(player.center, { icon }).addTo(communityLayer);
 
       marker.bindPopup(`
         <div style="font-family:'Space Grotesk',sans-serif; min-width:160px; background:#12121A; color:#E8E8F0; border:none; padding:4px;">
@@ -3973,7 +3928,7 @@
             <span style="font-weight:700;font-size:15px;color:${player.color};">${player.name}${player.isMe ? ' (Toi)' : ''}</span>
           </div>
           <div style="font-size:12px; color:#A3A3BD;">Classement : <strong style="color:#E8E8F0;">#${player.rank}</strong></div>
-          <div style="font-size:12px;color:#A3A3BD;">📍 ${player.region || ''}</div>
+          <div style="font-size:12px;color:#A3A3BD;">📍 ${player.region || ''} (position approximative)</div>
           <div style="font-size:12px; color:#A3A3BD;">Distance : <strong style="color:${player.color};">${player.km.toFixed(1)} km</strong></div>
         </div>
       `, {
@@ -4018,7 +3973,7 @@
       fillColor: 'rgba(0,255,127,0.03)',
       fillOpacity: 1,
       dashArray: '6 4',
-    }).addTo(leafletMap);
+    }).addTo(communityLayer);
 
     setTimeout(() => leafletMap.invalidateSize(), 100);
   }
